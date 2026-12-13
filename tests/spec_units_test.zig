@@ -148,17 +148,17 @@ test "W3C Subresource Integrity (SRI) sha256/sha384/sha512 verification" {
 test "RFC 3986 redirect URL resolution and same-origin comparison" {
     const gpa = std.testing.allocator;
 
-    const u1 = try zfetch.url_util.resolveRedirectUrl(gpa, "http://127.0.0.1:8080/a/b/c", "../d?x=1");
-    defer gpa.free(u1);
-    try std.testing.expectEqualStrings("http://127.0.0.1:8080/a/d?x=1", u1);
+    const url1 = try zfetch.url_util.resolveRedirectUrl(gpa, "http://127.0.0.1:8080/a/b/c", "../d?x=1");
+    defer gpa.free(url1);
+    try std.testing.expectEqualStrings("http://127.0.0.1:8080/a/d?x=1", url1);
 
-    const u2 = try zfetch.url_util.resolveRedirectUrl(gpa, "https://example.com/a/b", "/root");
-    defer gpa.free(u2);
-    try std.testing.expectEqualStrings("https://example.com/root", u2);
+    const url2 = try zfetch.url_util.resolveRedirectUrl(gpa, "https://example.com/a/b", "/root");
+    defer gpa.free(url2);
+    try std.testing.expectEqualStrings("https://example.com/root", url2);
 
-    const u3 = try zfetch.url_util.resolveRedirectUrl(gpa, "https://example.com/a", "//cdn.example.com/x.js");
-    defer gpa.free(u3);
-    try std.testing.expectEqualStrings("https://cdn.example.com/x.js", u3);
+    const url3 = try zfetch.url_util.resolveRedirectUrl(gpa, "https://example.com/a", "//cdn.example.com/x.js");
+    defer gpa.free(url3);
+    try std.testing.expectEqualStrings("https://cdn.example.com/x.js", url3);
 
     try std.testing.expect(zfetch.url_util.isSameOrigin("http://localhost:80/a", "http://localhost/b"));
     try std.testing.expect(!zfetch.url_util.isSameOrigin("http://localhost:8080/a", "http://localhost:8081/b"));

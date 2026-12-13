@@ -60,20 +60,27 @@ const CClient = struct {
     client: zfetch.Client,
 };
 
+fn allocZ(s: []const u8) ?[:0]u8 {
+    const buf = gpa.alloc(u8, s.len + 1) catch return null;
+    @memcpy(buf[0..s.len], s);
+    buf[s.len] = 0;
+    return buf[0..s.len :0];
+}
+
 const CHeaders = struct {
     inner: zfetch.Headers,
     scratch: std.ArrayList([:0]u8) = .empty,
 
     fn deinit(self: *CHeaders) void {
-        for (self.scratch.items) |s| gpa.free(s);
+        for (self.scratch.items) |s| gpa.free(s.ptr[0 .. s.len + 1]);
         self.scratch.deinit(gpa);
         self.inner.deinit();
     }
 
     fn dupeZ(self: *CHeaders, s: []const u8) ?[*:0]const u8 {
-        const z = gpa.dupeZ(u8, s) catch return null;
+        const z = allocZ(s) orelse return null;
         self.scratch.append(gpa, z) catch {
-            gpa.free(z);
+            gpa.free(z.ptr[0 .. z.len + 1]);
             return null;
         };
         return z.ptr;
@@ -85,15 +92,15 @@ const CResponse = struct {
     scratch: std.ArrayList([:0]u8) = .empty,
 
     fn deinit(self: *CResponse) void {
-        for (self.scratch.items) |s| gpa.free(s);
+        for (self.scratch.items) |s| gpa.free(s.ptr[0 .. s.len + 1]);
         self.scratch.deinit(gpa);
         self.inner.deinit();
     }
 
     fn dupeZ(self: *CResponse, s: []const u8) ?[*:0]const u8 {
-        const z = gpa.dupeZ(u8, s) catch return null;
+        const z = allocZ(s) orelse return null;
         self.scratch.append(gpa, z) catch {
-            gpa.free(z);
+            gpa.free(z.ptr[0 .. z.len + 1]);
             return null;
         };
         return z.ptr;
