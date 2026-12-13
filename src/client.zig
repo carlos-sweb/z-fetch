@@ -99,10 +99,7 @@ pub const Client = struct {
 
             if (types.isRedirectStatus(resp.status)) {
                 switch (req.redirect) {
-                    .@"error" => {
-                        resp.deinit();
-                        return error.RedirectError;
-                    },
+                    .@"error" => return error.RedirectError,
                     .manual => {
                         resp.redirected = was_redirected;
                         return resp;
@@ -115,7 +112,6 @@ pub const Client = struct {
                             return resp;
                         }
                         if (redirect_count >= types.max_whatwg_redirects) {
-                            resp.deinit();
                             return error.TooManyRedirects;
                         }
 
