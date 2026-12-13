@@ -1,0 +1,9 @@
+.zig-cache/
+zig-out/
+dist/
+*.o
+*.a
+*.so
+*.so.*
+*.lib
+*.dll
